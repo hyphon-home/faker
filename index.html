@@ -3,297 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chirp — simple social feed</title>
+  <meta name="theme-color" content="#1686e8">
+  <title>Chirp — your people, your feed</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      color-scheme: light;
-      --blue: #1686e8;
-      --ink: #182230;
-      --muted: #778394;
-      --line: #e5eaf0;
-      --bg: #f5f8fb;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
-    }
-    button, input, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .layout {
-      max-width: 1000px;
-      min-height: 100vh;
-      margin: auto;
-      display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
-      background: white;
-      border-inline: 1px solid var(--line);
-    }
-    aside {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      padding: 25px 17px;
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .brand { color: var(--blue); font-size: 25px; font-weight: 850; margin: 0 0 18px 10px; }
-    .nav, .signout {
-      border: 0; background: none; text-align: left; border-radius: 999px;
-      padding: 12px 14px; color: var(--ink);
-    }
-    .nav:hover, .nav.active, .signout:hover { background: #eef6ff; color: var(--blue); }
-    .identity { margin-top: auto; padding: 12px; color: var(--muted); overflow-wrap: anywhere; }
-    main { min-width: 0; }
-    header {
-      position: sticky; top: 0; z-index: 2; background: #ffffffed;
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
-      padding: 15px 21px; font-weight: 750; font-size: 18px;
-    }
-    .compose { padding: 18px 21px; border-bottom: 8px solid var(--bg); }
-    .compose-top { display: flex; gap: 12px; }
-    .avatar {
-      width: 42px; height: 42px; border-radius: 50%; flex: 0 0 42px;
-      display: grid; place-items: center; color: white; background: var(--blue);
-      font-weight: 800;
-    }
-    textarea {
-      width: 100%; min-height: 90px; resize: vertical; border: 0; outline: 0;
-      color: var(--ink); padding: 9px 0; font-size: 18px;
-    }
-    .compose-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-left: 54px; flex-wrap: wrap;
-    }
-    .file-label { color: var(--blue); cursor: pointer; font-weight: 650; }
-    #file { display: none; }
-    #filename { color: var(--muted); font-size: 13px; margin-left: 5px; }
-    .primary {
-      border: 0; border-radius: 999px; padding: 9px 20px;
-      background: var(--blue); color: white; font-weight: 750;
-    }
-    .primary:disabled { opacity: .55; cursor: wait; }
-    .status { min-height: 21px; padding: 3px 0 0 54px; color: var(--muted); font-size: 13px; }
-    .post { padding: 17px 21px; border-bottom: 1px solid var(--line); }
-    .post-head { display: flex; align-items: center; gap: 10px; }
-    .post-meta { min-width: 0; }
-    .name { font-weight: 750; overflow-wrap: anywhere; }
-    .time { color: var(--muted); font-size: 13px; }
-    .body { margin: 9px 0 0 52px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .attachment { display: block; margin: 10px 0 0 52px; color: var(--blue); }
-    .attachment img { max-width: min(100%, 520px); max-height: 420px; border-radius: 14px; border: 1px solid var(--line); }
-    .empty, .notice { text-align: center; color: var(--muted); padding: 30px 18px; }
-    .notice { color: #9a5f00; background: #fff8e8; font-size: 13px; padding: 10px; }
-    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
-    .login {
-      width: min(100%, 390px); padding: 28px; background: white; border: 1px solid var(--line);
-      border-radius: 20px; box-shadow: 0 12px 40px #18223012;
-    }
-    .login h1 { margin: 0; color: var(--blue); }
-    .login p { color: var(--muted); }
-    .login input {
-      width: 100%; padding: 12px; margin: 7px 0 12px;
-      border: 1px solid var(--line); border-radius: 10px;
-    }
-    .login .primary { width: 100%; }
-    @media (max-width: 650px) {
-      .layout { grid-template-columns: 1fr; border: 0; }
-      aside {
-        position: fixed; z-index: 5; top: auto; bottom: 0; width: 100%; height: 63px;
-        padding: 5px 10px; flex-direction: row; justify-content: space-around;
-        background: white; border: 0; border-top: 1px solid var(--line);
-      }
-      .brand, .identity { display: none; }
-      .nav { padding: 9px 13px; }
-      main { padding-bottom: 65px; }
-      header { padding: 12px 17px; }
-      .compose, .post { padding-inline: 15px; }
-    }
+    :root{color-scheme:light;--blue:#1686e8;--ink:#182230;--muted:#778394;--line:#e5eaf0;--bg:#f5f8fb;--card:#fff;--soft:#eef6ff;--danger:#c43c50}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}a{color:var(--blue)}.layout{max-width:1120px;min-height:100vh;margin:auto;display:grid;grid-template-columns:235px minmax(0,650px) minmax(190px,235px);background:#fff;border-inline:1px solid var(--line)}aside{position:sticky;top:0;height:100vh;padding:24px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:7px}.brand{color:var(--blue);font-size:25px;font-weight:850;margin:0 0 17px 10px}.nav,.quiet{border:0;background:none;text-align:left;border-radius:999px;padding:11px 13px}.nav:hover,.nav.active,.quiet:hover{background:var(--soft);color:var(--blue)}.identity{margin-top:auto;padding:12px;color:var(--muted);overflow-wrap:anywhere}.main{min-width:0;border-right:1px solid var(--line)}header{position:sticky;top:0;z-index:3;background:#ffffffed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 20px;font-weight:750;font-size:18px}.content{min-height:60vh}.compose,.post,.panel{padding:17px 20px;border-bottom:1px solid var(--line)}.compose{border-bottom:8px solid var(--bg)}.compose-top{display:flex;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:grid;place-items:center;color:white;background:var(--blue);font-weight:800;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.compose textarea,.field textarea{width:100%;min-height:90px;resize:vertical;border:0;outline:0;color:var(--ink);padding:8px 0;font-size:18px}.compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:54px;flex-wrap:wrap}.primary{border:0;border-radius:999px;padding:9px 19px;background:var(--blue);color:#fff;font-weight:750}.primary:disabled{opacity:.55;cursor:wait}.file-label{color:var(--blue);cursor:pointer;font-weight:650}input[type=file]{max-width:190px}.status{min-height:20px;padding:4px 0 0 54px;color:var(--muted);font-size:13px}.post-head{display:flex;align-items:center;gap:10px}.post-meta{min-width:0;flex:1}.name{font-weight:750;overflow-wrap:anywhere}.time,.muted{color:var(--muted);font-size:13px}.body{margin:9px 0 0 52px;white-space:pre-wrap;overflow-wrap:anywhere}.media-grid{margin:10px 0 0 52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.media-grid img,.media-grid video{width:100%;max-height:430px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}.media-grid a{overflow:hidden}.post-actions{margin:12px 0 0 52px;display:flex;justify-content:space-between;gap:5px;max-width:500px}.action{border:0;background:transparent;color:var(--muted);padding:6px;border-radius:8px}.action:hover,.action.on{color:var(--blue);background:var(--soft)}.action.liked{color:#d84667}.poll{margin:12px 0 0 52px;display:grid;gap:7px;max-width:480px}.poll button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;text-align:left}.poll button:hover{border-color:var(--blue)}.replybox{display:flex;gap:8px;margin:12px 0 0 52px}.replybox input,.input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.badge{display:inline-block;background:var(--soft);color:var(--blue);padding:3px 9px;border-radius:999px;font-size:12px}.empty,.notice{color:var(--muted);text-align:center;padding:30px 18px}.notice{background:#fff8e8;color:#805500;padding:10px;text-align:left}.right{padding:18px 14px}.search input{width:100%;border:1px solid var(--line);border-radius:999px;padding:10px 14px}.sidecard{margin-top:16px;padding:15px;background:var(--bg);border-radius:16px}.sidecard h3{margin:0 0 9px}.row{display:flex;align-items:center;gap:10px}.row>*:first-child{min-width:0}.spread{justify-content:space-between}.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;background:white;padding:13px 8px;color:var(--muted)}.tabs button.active{color:var(--blue);border-bottom:3px solid var(--blue);font-weight:700}.form{padding:20px;display:grid;gap:12px}.form label{display:grid;gap:5px}.form input,.form textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px}.form textarea{min-height:90px}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(100%,420px);padding:28px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px #18223012}.auth-card h1{margin:0;color:var(--blue)}.auth-card .form{padding:14px 0}.chat{padding:15px 20px;max-height:55vh;overflow:auto}.bubble{max-width:78%;margin:8px 0;padding:10px 13px;background:var(--bg);border-radius:14px}.bubble.mine{margin-left:auto;background:var(--soft)}.message-send{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}.message-send input{flex:1}.profile-top{padding:22px;border-bottom:1px solid var(--line)}.profile-top .avatar{width:70px;height:70px;font-size:23px}.profile-bio{margin:12px 0}.modal{position:fixed;inset:0;background:#101b2a88;z-index:10;display:grid;place-items:center;padding:15px}.modal-card{width:min(100%,480px);background:white;border-radius:16px;padding:18px}.hidden{display:none!important}.small{font-size:12px}.topic{display:block;padding:7px 0;color:var(--ink);text-decoration:none}.topic:hover{color:var(--blue)}.follow-list{padding:14px 20px;border-bottom:1px solid var(--line)}
+    @media(max-width:900px){.layout{grid-template-columns:75px minmax(0,650px) 210px}.brand{font-size:0;margin-left:8px}.brand:first-letter{font-size:25px}.nav{font-size:0;text-align:center}.nav:first-letter{font-size:19px}.identity{display:none}.right{padding:12px 9px}}
+    @media(max-width:650px){.layout{grid-template-columns:1fr;border:0}.main{border:0}aside{position:fixed;z-index:5;top:auto;bottom:0;width:100%;height:62px;padding:4px 6px;flex-direction:row;justify-content:space-around;background:white;border:0;border-top:1px solid var(--line)}.brand,.identity,.right{display:none}.nav{font-size:12px;padding:8px 6px}.nav:first-letter{font-size:inherit}main{padding-bottom:62px}header{padding:12px 16px}.compose,.post{padding-inline:14px}.post-actions{margin-left:42px}.body,.media-grid{margin-left:42px}}
   </style>
 </head>
-<body>
-  <div id="app"></div>
-  <script>
-    // Publishable keys are intended for browser use. Keep database access restricted with RLS.
-    const SUPABASE_URL = "https://lnjtbeulnipehfgloqin.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_fIrIfMKDCKzwJfZOQPH8Gg_n9KyJrdt";
-    const BUCKET = "feed-files";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const app = document.getElementById("app");
-    let username = localStorage.getItem("chirp_username") || "";
-    let currentTab = "feed";
-    let posts = [];
-
-    function safeText(value) {
-      const el = document.createElement("span");
-      el.textContent = value ?? "";
-      return el.innerHTML;
-    }
-
-    function renderLogin() {
-      app.innerHTML = `
-        <div class="login-wrap">
-          <form class="login" id="loginForm">
-            <h1>Chirp</h1>
-            <p>Sign in with a username and PIN to post to the feed.</p>
-            <label>Username<input id="username" maxlength="24" required autocomplete="username" placeholder="Your name"></label>
-            <label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="current-password" placeholder="Choose a PIN"></label>
-            <div class="notice">Demo sign-in only: this PIN is not checked by a server and does not protect your account or posts.</div>
-            <br><button class="primary" type="submit">Continue</button>
-          </form>
-        </div>`;
-      document.getElementById("loginForm").addEventListener("submit", event => {
-        event.preventDefault();
-        const name = document.getElementById("username").value.trim().replace(/^@/, "");
-        const pin = document.getElementById("pin").value;
-        if (!name || !pin) return;
-        // This is only a local convenience gate, not authentication.
-        localStorage.setItem("chirp_username", name);
-        localStorage.setItem("chirp_pin_demo", pin);
-        username = name;
-        renderApp();
-      });
-    }
-
-    function renderApp() {
-      app.innerHTML = `
-        <div class="layout">
-          <aside>
-            <div class="brand">✦ Chirp</div>
-            <button class="nav ${currentTab === "feed" ? "active" : ""}" id="feedTab">⌂ &nbsp; Feed</button>
-            <button class="nav ${currentTab === "write" ? "active" : ""}" id="writeTab">✎ &nbsp; Write a post</button>
-            <div class="identity">Signed in as <strong>@${safeText(username)}</strong></div>
-            <button class="signout" id="signout">↪ &nbsp; Sign out</button>
-          </aside>
-          <main>
-            <header>${currentTab === "feed" ? "Home feed" : "Write a post"}</header>
-            <section id="compose" class="compose" ${currentTab === "write" ? "" : "hidden"}>
-              <div class="compose-top">
-                <div class="avatar">${safeText(username.slice(0,1).toUpperCase() || "?")}</div>
-                <textarea id="postText" maxlength="2000" placeholder="What’s happening?"></textarea>
-              </div>
-              <div class="compose-bottom">
-                <div>
-                  <label class="file-label" for="file">＋ Attach a file</label>
-                  <input id="file" type="file">
-                  <span id="filename"></span>
-                </div>
-                <button class="primary" id="send">Post</button>
-              </div>
-              <div class="status" id="status" aria-live="polite"></div>
-            </section>
-            <section id="feed"><div class="empty">Loading feed…</div></section>
-          </main>
-        </div>`;
-
-      document.getElementById("feedTab").onclick = () => { currentTab = "feed"; renderApp(); };
-      document.getElementById("writeTab").onclick = () => {
-        currentTab = "write"; renderApp(); document.getElementById("postText").focus();
-      };
-      document.getElementById("signout").onclick = () => {
-        localStorage.removeItem("chirp_username");
-        localStorage.removeItem("chirp_pin_demo");
-        username = "";
-        renderLogin();
-      };
-      document.getElementById("file").onchange = event => {
-        document.getElementById("filename").textContent =
-          event.target.files[0]?.name || "";
-      };
-      document.getElementById("send").onclick = publishPost;
-      loadPosts();
-    }
-
-    async function loadPosts() {
-      const feed = document.getElementById("feed");
-      try {
-        const { data, error } = await db.from("posts")
-          .select("*").order("created_at", { ascending: false }).limit(100);
-        if (error) throw error;
-        posts = data || [];
-        renderPosts();
-      } catch (error) {
-        feed.innerHTML = `<div class="empty">Could not load feed: ${safeText(error.message)}<br>Check the setup SQL and Supabase policies.</div>`;
-      }
-    }
-
-    function renderPosts() {
-      const feed = document.getElementById("feed");
-      if (!posts.length) {
-        feed.innerHTML = '<div class="empty">No posts yet. Be the first to share something.</div>';
-        return;
-      }
-      feed.innerHTML = posts.map(post => {
-        const date = new Date(post.created_at).toLocaleString();
-        let fileHtml = "";
-        if (post.file_path) {
-          const { data } = db.storage.from(BUCKET).getPublicUrl(post.file_path);
-          const url = safeText(data.publicUrl);
-          const isImage = /\.(png|jpe?g|gif|webp|avif)$/i.test(post.file_name || "");
-          fileHtml = isImage
-            ? `<a class="attachment" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${safeText(post.file_name || "Attached image")}"></a>`
-            : `<a class="attachment" href="${url}" target="_blank" rel="noopener" download="${safeText(post.file_name || "download")}">📎 ${safeText(post.file_name || "Download file")}</a>`;
-        }
-        return `<article class="post">
-          <div class="post-head"><div class="avatar">${safeText((post.username || "?").slice(0,1).toUpperCase())}</div>
-            <div class="post-meta"><div class="name">@${safeText(post.username)}</div><div class="time">${safeText(date)}</div></div></div>
-          ${post.body ? `<div class="body">${safeText(post.body)}</div>` : ""}
-          ${fileHtml}
-        </article>`;
-      }).join("");
-    }
-
-    async function publishPost() {
-      const button = document.getElementById("send");
-      const status = document.getElementById("status");
-      const body = document.getElementById("postText").value.trim();
-      const fileInput = document.getElementById("file");
-      const file = fileInput.files[0];
-      if (!body && !file) {
-        status.textContent = "Write a message or choose a file first.";
-        return;
-      }
-
-      button.disabled = true;
-      status.textContent = "Posting…";
-      try {
-        let filePath = null;
-        if (file) {
-          if (file.size > 25 * 1024 * 1024) throw new Error("Files must be 25 MB or smaller.");
-          const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          filePath = `${Date.now()}-${crypto.randomUUID()}-${cleanName}`;
-          const { error: uploadError } = await db.storage.from(BUCKET).upload(filePath, file, {
-            cacheControl: "3600", upsert: false
-          });
-          if (uploadError) throw uploadError;
-        }
-
-        const { error } = await db.from("posts").insert({
-          username, body, file_path: filePath, file_name: file?.name || null
-        });
-        if (error) throw error;
-
-        currentTab = "feed";
-        renderApp();
-      } catch (error) {
-        status.textContent = `Could not post: ${error.message}`;
-        button.disabled = false;
-      }
-    }
-
-    if (username) renderApp();
-    else renderLogin();
-
-    // Refresh the feed periodically so posts from other visitors appear.
-    setInterval(() => {
-      if (username && document.getElementById("feed")) loadPosts();
-    }, 15000);
-  </script>
-</body>
-</html>
+<body><div id="app"><div class="empty">Starting Chirp…</div></div>
+<script>
+  // Supabase browser keys are public by design. Apply the RLS policies in supabase-schema.sql.
+  const SUPABASE_URL="https://lnjtbeulnipehfgloqin.supabase.co";
+  const SUPABASE_KEY="sb_publishable_fIrIfMKDCKzwJfZOQPH8Gg_n9KyJrdt";
+  const BUCKET="feed-files";
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const app=document.getElementById('app');
+  const state={user:null,profile:null,route:'home',feedMode:'recommended',posts:[],following:[],liked:[],bookmarked:[],voted:[],query:'',topic:'',profileId:null,conversationId:null,authMode:'signin',busy:false};
+  const esc=v=>{const e=document.createElement('span');e.textContent=v??'';return e.innerHTML};
+  const attr=v=>esc(v).replace(/`/g,'&#96;');
+  const uid=()=>state.user?.id;
+  const errText=e=>e?.message||'Something went wrong.';
+  const initials=n=>(n||'?').slice(0,1).toUpperCase();
+  function avatar(p,size=''){const url=p?.avatar_url;return `<div class="avatar ${size}">${url?`<img src="${attr(url)}" alt="">`:esc(initials(p?.display_name||p?.username))}</div>`}
+  function setStatus(msg){const el=document.querySelector('[data-status]');if(el)el.textContent=msg}
+  async function getProfile(id=uid()){if(!id)return null;const {data,error}=await db.from('profiles').select('*').eq('id',id).maybeSingle();if(error)throw error;return data}
+  function navButton(route,label,icon){return `<button class="nav ${state.route===route?'active':''}" data-route="${route}">${icon} &nbsp; ${label}</button>`}
+  function render(){if(!state.user){renderAuth();return}app.innerHTML=`<div class="layout"><aside><div class="brand">✦ Chirp</div>${navButton('home','Home','⌂')}${navButton('explore','Explore','⌕')}${navButton('messages','Messages','✉')}${navButton('bookmarks','Bookmarks','▣')}${navButton('profile','Profile','◎')}<button class="nav" data-action="write">✎ &nbsp; Write a post</button><div class="identity">Signed in as <strong>@${esc(state.profile?.username)}</strong></div><button class="quiet" data-action="signout">↪ &nbsp; Sign out</button></aside><main class="main"><header>${headerTitle()}</header><div class="content" id="page"></div></main><section class="right"><div class="search"><input id="searchBox" placeholder="Search Chirp" value="${attr(state.query)}"></div><div class="sidecard"><h3>Explore topics</h3><div id="trending"><div class="muted">Loading trends…</div></div></div><div class="sidecard"><h3>Who to follow</h3><div id="suggestions"><div class="muted">Discover people in Explore</div></div></div></section></div>`;renderPage();loadSidebar()}
+  function headerTitle(){return ({home:'Home',explore:'Explore',messages:'Messages',bookmarks:'Bookmarks',profile:'Profile',conversation:'Conversation',topic:`#${state.topic}`,search:'Search results'})[state.route]||'Chirp'}
+  function renderAuth(){app.innerHTML=`<div class="auth-wrap"><div class="auth-card"><h1>✦ Chirp</h1><p class="muted">A real community feed, powered by your account.</p><div class="tabs"><button class="${state.authMode==='signin'?'active':''}" data-authmode="signin">Sign in</button><button class="${state.authMode==='signup'?'active':''}" data-authmode="signup">Create account</button></div><form class="form" id="authForm"><label>Email<input name="email" type="email" required autocomplete="email"></label>${state.authMode==='signup'?'<label>Username<input name="username" minlength="3" maxlength="24" required autocomplete="username" pattern="[A-Za-z0-9_]+"><span class="small muted">3–24 letters, numbers, or underscores.</span></label>':''}<label>Password<input name="password" type="password" minlength="8" required autocomplete="${state.authMode==='signup'?'new-password':'current-password'}"></label><button class="primary" type="submit">${state.authMode==='signup'?'Create account':'Sign in'}</button><button class="quiet" type="button" data-action="reset">Forgot password?</button><div class="muted small" data-status></div></form></div></div>`}
+  async function renderPage(){const page=document.getElementById('page');if(!page)return;page.innerHTML='<div class="empty">Loading…</div>';try{if(state.route==='home')await renderHome(page);else if(state.route==='explore')await renderExplore(page);else if(state.route==='profile')await renderProfile(page);else if(state.route==='bookmarks')await renderBookmarks(page);else if(state.route==='messages')await renderMessages(page);else if(state.route==='conversation')await renderConversation(page);else if(state.route==='topic'||state.route==='search')await renderSearch(page)}catch(e){if(document.getElementById('page'))page.innerHTML=`<div class="empty">${esc(errText(e))}<br><span class="small">Check that supabase-schema.sql is installed and database policies are enabled.</span></div>`}}
+  function composer(){return `<section class="compose"><div class="compose-top">${avatar(state.profile)}<textarea id="postText" maxlength="2000" placeholder="What’s happening? Use #hashtags and @mentions"></textarea></div><div class="compose-bottom"><label class="file-label">＋ Media <input id="mediaFiles" type="file" accept="image/*,video/*,.gif" multiple></label><span id="mediaNames" class="muted small"></span><button class="quiet" data-action="poll">＋ Poll</button><button class="primary" data-action="draft">Save draft</button><button class="primary" data-action="publish">Post</button></div><div id="pollFields" class="hidden form"><input class="input poll-option" placeholder="Poll option 1"><input class="input poll-option" placeholder="Poll option 2"><label class="muted small">Poll duration (hours)<input class="input" id="pollHours" type="number" min="1" max="168" value="24"></label></div><div class="status" data-status aria-live="polite"></div></section>`}
+  async function renderHome(page){page.innerHTML=`<div class="tabs"><button data-feedmode="recommended" class="${state.feedMode==='recommended'?'active':''}">For you</button><button data-feedmode="following" class="${state.feedMode==='following'?'active':''}">Following</button></div>${composer()}<div id="postList" class="empty">Loading feed…</div>`;await loadFeed('home')}
+  async function loadFeed(kind='home'){const list=document.getElementById('postList');if(!list)return;let q=db.from('posts').select('*,profiles!posts_author_id_fkey(id,username,display_name,avatar_url,bio)').is('parent_id',null).is('repost_of',null).order('created_at',{ascending:false}).limit(150);if(kind==='bookmarks'){const {data:b,error:be}=await db.from('bookmarks').select('post_id').eq('user_id',uid());if(be)throw be;const ids=(b||[]).map(x=>x.post_id);if(!ids.length){list.innerHTML='<div class="empty">No bookmarks yet.</div>';return}q=db.from('posts').select('*,profiles!posts_author_id_fkey(id,username,display_name,avatar_url,bio)').in('id',ids).order('created_at',{ascending:false})}else if(state.route==='topic'){q=q.contains('hashtags',[state.topic.toLowerCase()])}else if(state.route==='search'){const term=state.query.trim();q=q.or(`body.ilike.%${term.replace(/[(),]/g,' ')}%,username.ilike.%${term.replace(/[(),]/g,' ')}%`)}else if(state.feedMode==='following'){if(!state.following.length){list.innerHTML='<div class="empty">Follow people to build your Following feed. Try Explore.</div>';return}q=q.in('author_id',[uid(),...state.following])}
+    const {data,error}=await q;if(error)throw error;let posts=data||[];if(state.route==='home'&&state.feedMode==='recommended'){posts=await rankPosts(posts)}state.posts=posts;await loadPostState(posts);renderPostList(list,posts)}
+  async function rankPosts(posts){if(!posts.length)return posts;const ids=posts.map(p=>p.id);const {data:likes}=await db.from('likes').select('post_id').in('post_id',ids);const counts={};(likes||[]).forEach(x=>counts[x.post_id]=(counts[x.post_id]||0)+1);const now=Date.now();return posts.map(p=>{const age=Math.max(0,(now-new Date(p.created_at).getTime())/3600000);const following=state.following.includes(p.author_id)?3:0;const shared=(p.hashtags||[]).some(t=>(state.profile?.interests||[]).includes(t))?1.5:0;const engagement=Math.log1p(counts[p.id]||0)*1.3;const freshness=Math.max(0,6-age/8);return {...p,_rank:following+shared+engagement+freshness}}).sort((a,b)=>b._rank-a._rank)}
+  async function loadPostState(posts){if(!posts.length)return;const ids=posts.map(p=>p.id);const [{data:l,error:le},{data:b,error:be},{data:v,error:ve}]=await Promise.all([db.from('likes').select('post_id,user_id').in('post_id',ids),db.from('bookmarks').select('post_id').eq('user_id',uid()).in('post_id',ids),db.from('poll_votes').select('post_id').eq('user_id',uid()).in('post_id',ids)]);if(le)throw le;if(be)throw be;if(ve)throw ve;state.liked=(l||[]).filter(x=>x.user_id===uid()).map(x=>x.post_id);state.bookmarked=(b||[]).map(x=>x.post_id);state.voted=(v||[]).map(x=>x.post_id);state.likeCounts={};state.replyCounts={};(l||[]).forEach(x=>state.likeCounts[x.post_id]=(state.likeCounts[x.post_id]||0)+1);const {data:r}=await db.from('posts').select('parent_id').in('parent_id',ids);(r||[]).forEach(x=>state.replyCounts[x.parent_id]=(state.replyCounts[x.parent_id]||0)+1)}
+  function renderPostList(el,posts){if(!posts.length){el.innerHTML='<div class="empty">No posts here yet. Share the first one!</div>';return}el.className='';el.innerHTML=posts.map(postCard).join('')}
+  function postCard(p){const person=p.profiles||{username:p.username||'someone'};const liked=state.liked?.includes(p.id),saved=state.bookmarked?.includes(p.id),hashtags=p.hashtags||[];let media=[];try{media=Array.isArray(p.media)?p.media:JSON.parse(p.media||'[]')}catch{}const mediaHtml=media.length?`<div class="media-grid">${media.map(m=>{const url=m.url||db.storage.from(BUCKET).getPublicUrl(m.path).data.publicUrl;return m.type?.startsWith('video/')?`<video controls preload="metadata" src="${attr(url)}"></video>`:`<a href="${attr(url)}" target="_blank" rel="noopener"><img loading="lazy" src="${attr(url)}" alt="${attr(m.name||'Post media')}"></a>`}).join('')}</div>`:p.file_path?legacyMedia(p):'';const poll=p.poll_options?renderPoll(p):'';return `<article class="post" id="post-${attr(p.id)}"><div class="post-head">${avatar(person)}<div class="post-meta"><div class="name"><a href="#" data-profile="${attr(person.id||p.author_id)}">${esc(person.display_name||person.username||'User')}</a> <span class="muted">@${esc(person.username||'user')}</span></div><div class="time">${esc(new Date(p.created_at).toLocaleString())}${p.reply_to?` · <button class="action" data-action="conversation" data-id="${attr(p.reply_to)}">Reply</button>`:''}</div></div>${p.author_id===uid()?'<button class="action" data-action="delete" data-id="'+attr(p.id)+'" title="Delete post">···</button>':''}</div>${p.body?`<div class="body">${formatBody(p.body)}</div>`:''}${mediaHtml}${poll}<div class="post-actions"><button class="action ${liked?'liked':''}" data-action="like" data-id="${attr(p.id)}">♥ ${state.likeCounts?.[p.id]||0}</button><button class="action" data-action="reply" data-id="${attr(p.id)}">↩ ${state.replyCounts?.[p.id]||0}</button><button class="action" data-action="repost" data-id="${attr(p.id)}">⟳ Repost</button><button class="action" data-action="quote" data-id="${attr(p.id)}">❞ Quote</button><button class="action ${saved?'on':''}" data-action="bookmark" data-id="${attr(p.id)}">▣ ${saved?'Saved':'Save'}</button></div><div id="reply-${attr(p.id)}"></div></article>`}
+  function formatBody(body){return esc(body).replace(/(^|\s)#([\p{L}\p{N}_]+)/gu,'$1<a href="#" data-topic="$2">#$2</a>').replace(/(^|\s)@([A-Za-z0-9_]+)/g,'$1<a href="#" data-user="$2">@$2</a>').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+  function legacyMedia(p){if(!p.file_path)return'';const url=db.storage.from(BUCKET).getPublicUrl(p.file_path).data.publicUrl;return`<div class="media-grid"><a href="${attr(url)}" target="_blank"><img loading="lazy" src="${attr(url)}" alt="${attr(p.file_name||'Attachment')}"></a></div>`}
+  function renderPoll(p){const options=Array.isArray(p.poll_options)?p.poll_options:JSON.parse(p.poll_options);const expired=p.poll_ends_at&&Date.now()>new Date(p.poll_ends_at).getTime();return `<div class="poll">${options.map((o,i)=>`<button data-action="vote" data-id="${attr(p.id)}" data-option="${i}" ${state.voted?.includes(p.id)||expired?'disabled':''}>${esc(o)}</button>`).join('')}<span class="muted small">${state.voted?.includes(p.id)?'Vote recorded · ':''}${expired?'Poll closed':'Vote to see results'}</span></div>`}
+  async function renderExplore(page){page.innerHTML=`<div class="panel"><h2>Explore Chirp</h2><form id="searchForm" class="row"><input class="input" name="q" placeholder="Search posts, people, hashtags" value="${attr(state.query)}"><button class="primary">Search</button></form></div><div class="panel"><h3>Trending topics</h3><div id="topicList">Loading topics…</div></div><div class="panel"><h3>People you might like</h3><div id="peopleList">Loading people…</div></div><div id="postList"></div>`;await Promise.all([loadTopics('topicList'),loadSuggestions('peopleList'),loadExplorePosts()])}
+  async function loadExplorePosts(){const {data,error}=await db.from('posts').select('*,profiles!posts_author_id_fkey(id,username,display_name,avatar_url,bio)').is('parent_id',null).order('created_at',{ascending:false}).limit(40);if(error)throw error;const el=document.getElementById('postList');if(el){await loadPostState(data||[]);renderPostList(el,data||[])}}
+  async function renderSearch(page){page.innerHTML=`<div class="panel"><h3>${state.route==='topic'?'Recent posts tagged #'+esc(state.topic):'Results for “'+esc(state.query)+'”'}</h3></div><div id="postList"></div>`;await loadFeed()}
+  async function renderBookmarks(page){page.innerHTML='<div id="postList" class="empty">Loading bookmarks…</div>';await loadFeed('bookmarks')}
+  async function renderProfile(page){const id=state.profileId||uid();const p=id===uid()?state.profile:await getProfile(id);if(!p){page.innerHTML='<div class="empty">Profile not found.</div>';return}const [{count:followers},{count:following},{data:follow}]=await Promise.all([db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',id),db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id),id===uid()?Promise.resolve({data:[] }):db.from('follows').select('follower_id').eq('follower_id',uid()).eq('following_id',id)]);const isFollowing=!!follow?.length;page.innerHTML=`<section class="profile-top"><div class="row spread">${avatar(p)}${id===uid()?'<button class="primary" data-action="editprofile">Edit profile</button>':`<button class="primary" data-action="follow" data-id="${attr(id)}">${isFollowing?'Following':'Follow'}</button>`}</div><h2>${esc(p.display_name||p.username)}</h2><div class="muted">@${esc(p.username)}</div>${p.bio?`<div class="profile-bio">${formatBody(p.bio)}</div>`:''}<div class="row"><button class="action" data-action="peoplelist" data-kind="followers" data-id="${attr(id)}">${followers||0} Followers</button><button class="action" data-action="peoplelist" data-kind="following" data-id="${attr(id)}">${following||0} Following</button></div></section><div id="postList" class="empty">Loading posts…</div>`;const {data,error}=await db.from('posts').select('*,profiles!posts_author_id_fkey(id,username,display_name,avatar_url,bio)').eq('author_id',id).is('parent_id',null).order('created_at',{ascending:false}).limit(100);if(error)throw error;const el=document.getElementById('postList');if(el){await loadPostState(data||[]);renderPostList(el,data||[])}}
+  async function loadTopics(id){const el=document.getElementById(id);if(!el)return;const {data,error}=await db.from('posts').select('hashtags').order('created_at',{ascending:false}).limit(250);if(error){el.textContent='Topics are unavailable.';return}const counts={};(data||[]).forEach(p=>(p.hashtags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);el.innerHTML=top.length?top.map(([t,n])=>`<a class="topic" href="#" data-topic="${attr(t)}">#${esc(t)} <span class="muted">· ${n} posts</span></a>`).join(''):'<span class="muted">Post with a #hashtag to start a topic.</span>'}
+  async function loadSuggestions(id){const el=document.getElementById(id);if(!el)return;const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio').neq('id',uid()).limit(12);if(error){el.textContent='People are unavailable.';return}const list=(data||[]).filter(p=>!state.following.includes(p.id)).slice(0,6);el.innerHTML=list.length?list.map(p=>`<div class="row spread" style="margin:9px 0">${avatar(p)}<button class="action" data-profile="${attr(p.id)}">@${esc(p.username)}</button><button class="action" data-action="follow" data-id="${attr(p.id)}">Follow</button></div>`).join(''):'<span class="muted">You’re following everyone here.</span>'}
+  async function loadSidebar(){loadTopics('trending');loadSuggestions('suggestions')}
+  async function renderMessages(page){const {data,error}=await db.from('conversation_participants').select('conversation_id,conversations(id,updated_at)').eq('user_id',uid());if(error)throw error;const ids=(data||[]).map(x=>x.conversation_id);if(!ids.length){page.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and start a message from their profile.</div>';return}const {data:messages}=await db.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false}).limit(100);const latest={};(messages||[]).forEach(m=>{if(!latest[m.conversation_id])latest[m.conversation_id]=m});page.innerHTML=`<div class="panel"><h3>Your conversations</h3><p class="muted">Start a new chat by opening a profile and choosing Message.</p></div>${ids.map(id=>{const m=latest[id];return`<button class="follow-list row spread" style="width:100%;background:white;border-top:0;border-inline:0;text-align:left" data-action="openchat" data-id="${attr(id)}"><span>Conversation <span class="muted">${m?esc(m.body.slice(0,90)):'No messages yet'}</span></span><span class="muted">${m?esc(new Date(m.created_at).toLocaleDateString()):''}</span></button>`}).join('')}`}
+  async function renderConversation(page){const id=state.conversationId;if(!id){page.innerHTML='<div class="empty">Choose a conversation from Messages.</div>';return}const {data,error}=await db.from('messages').select('*,profiles!messages_sender_id_fkey(username,display_name)').eq('conversation_id',id).order('created_at',{ascending:true}).limit(300);if(error)throw error;page.innerHTML=`<div class="chat" id="chat">${(data||[]).map(m=>`<div class="bubble ${m.sender_id===uid()?'mine':''}"><strong>${esc(m.profiles?.display_name||m.profiles?.username||'User')}</strong><br>${formatBody(m.body)}<div class="small muted">${esc(new Date(m.created_at).toLocaleString())}</div></div>`).join('')||'<div class="empty">Say hello!</div>'}</div><form id="messageForm" class="message-send"><input class="input" name="body" maxlength="4000" placeholder="Write a message…" required><button class="primary">Send</button></form>`;const chat=document.getElementById('chat');chat.scrollTop=chat.scrollHeight}
+  async function doAuth(form){const fd=new FormData(form),email=fd.get('email').trim(),password=fd.get('password');setStatus('Please wait…');if(state.authMode==='signup'){const username=fd.get('username').trim().toLowerCase();const {data,error}=await db.auth.signUp({email,password,options:{data:{username,display_name:username}}});if(error)throw error;if(!data.session){setStatus('Check your email to confirm your account, then sign in.');return}}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error}}
+  async function publish(){const body=document.getElementById('postText')?.value.trim()||'';const files=[...(document.getElementById('mediaFiles')?.files||[])];const opts=[...document.querySelectorAll('.poll-option')].map(e=>e.value.trim()).filter(Boolean);if(!body&&!files.length&&!opts.length){setStatus('Write a post, attach media, or add poll options first.');return}if(opts.length===1){setStatus('A poll needs at least two options.');return}setStatus('Posting…');const media=[];try{for(const file of files){if(file.size>50*1024*1024)throw Error('Each media file must be 50 MB or smaller.');const path=`${uid()}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:'3600',upsert:false});if(error)throw error;media.push({path,name:file.name,type:file.type})}const pollOptions=opts.length?opts:null;const hours=Math.max(1,Math.min(168,Number(document.getElementById('pollHours')?.value)||24));const {error}=await db.from('posts').insert({author_id:uid(),body,media,hashtags:[...new Set((body.match(/#([\p{L}\p{N}_]+)/gu)||[]).map(t=>t.slice(1).toLowerCase()))],poll_options:pollOptions,poll_ends_at:pollOptions?new Date(Date.now()+hours*3600000).toISOString():null});if(error)throw error;await db.from('drafts').delete().eq('user_id',uid()).eq('id','00000000-0000-0000-0000-000000000000');state.route='home';state.feedMode='recommended';await render()}catch(e){setStatus(`Could not post: ${errText(e)}`)}}
+  async function toggle(table,field,id){const {data,error}=await db.from(table).select(field).eq('user_id',uid()).eq(field,id).maybeSingle();if(error)throw error;if(data){const {error:e}=await db.from(table).delete().eq('user_id',uid()).eq(field,id);if(e)throw e}else{const {error:e}=await db.from(table).insert({user_id:uid(),[field]:id});if(e)throw e}await renderPage()}
+  async function follow(id){const {data,error}=await db.from('follows').select('*').eq('follower_id',uid()).eq('following_id',id).maybeSingle();if(error)throw error;if(data){const {error:e}=await db.from('follows').delete().eq('follower_id',uid()).eq('following_id',id);if(e)throw e}else{const {error:e}=await db.from('follows').insert({follower_id:uid(),following_id:id});if(e)throw e}state.following=await getFollowing();await renderPage();loadSidebar()}
+  async function reply(id){const slot=document.getElementById(`reply-${id}`);if(!slot)return;if(slot.innerHTML){slot.innerHTML='';return}slot.innerHTML=`<form class="replybox" data-reply="${attr(id)}"><input class="input" name="body" maxlength="2000" placeholder="Write a reply…" required><button class="primary">Reply</button></form>`}
+  async function submitReply(form,id){const body=new FormData(form).get('body').trim();if(!body)return;const parent=state.posts.find(p=>p.id===id);const {error}=await db.from('posts').insert({author_id:uid(),body,parent_id:id,reply_to:id,hashtags:[...new Set((body.match(/#([\p{L}\p{N}_]+)/gu)||[]).map(t=>t.slice(1).toLowerCase()))]});if(error)throw error;await renderPage()}
+  async function vote(id,index){const {error}=await db.from('poll_votes').insert({post_id:id,user_id:uid(),option_index:Number(index)});if(error)throw error;await renderPage()}
+  async function repost(id,quote=false){if(quote){const body=prompt('Add your quote:');if(body===null)return;const {error}=await db.from('posts').insert({author_id:uid(),body,repost_of:id,hashtags:[...new Set((body.match(/#([\p{L}\p{N}_]+)/gu)||[]).map(t=>t.slice(1).toLowerCase()))]});if(error)throw error}else{const {error}=await db.from('reposts').insert({user_id:uid(),post_id:id});if(error)throw error}setStatus('Reposted!')}
+  async function saveDraft(){const body=document.getElementById('postText')?.value||'';const {error}=await db.from('drafts').insert({user_id:uid(),body});if(error)throw error;localStorage.setItem(`chirp_draft_${uid()}`,body);setStatus('Draft saved.')}
+  async function editProfile(){const p=state.profile;const display_name=prompt('Display name',p.display_name||'');if(display_name===null)return;const bio=prompt('Bio',p.bio||'');if(bio===null)return;const {error}=await db.from('profiles').update({display_name,bio}).eq('id',uid());if(error)throw error;state.profile=await getProfile();await render()}
+  async function startChat(profileId){const {data,error}=await db.rpc('start_conversation',{other_user_id:profileId});if(error)throw error;state.conversationId=data;state.route='conversation';await render()}
+  async function showPeople(kind,id){const column=kind==='followers'?'follower_id':'following_id',other=kind==='followers'?'following_id':'follower_id';const {data,error}=await db.from('follows').select(`${column},profiles!follows_${column}_fkey(id,username,display_name,avatar_url,bio)`).eq(other,id).limit(100);if(error)throw error;const title=kind==='followers'?'Followers':'Following';const modal=document.createElement('div');modal.className='modal';modal.innerHTML=`<div class="modal-card"><div class="row spread"><h3>${title}</h3><button class="action" data-action="closemodal">Close</button></div>${(data||[]).map(x=>{const p=x.profiles;return`<div class="row spread" style="padding:8px 0">${avatar(p)}<button class="action" data-profile="${attr(p?.id)}">@${esc(p?.username)}</button></div>`}).join('')||'<div class="empty">No one yet.</div>'}</div>`;document.body.append(modal)}
+  async function getFollowing(){const {data,error}=await db.from('follows').select('following_id').eq('follower_id',uid());if(error)throw error;return(data||[]).map(x=>x.following_id)}
+  app.addEventListener('click',async e=>{const t=e.target.closest('button,a,[data-profile],[data-topic],[data-user]');if(!t)return;e.preventDefault();try{if(t.dataset.authmode){state.authMode=t.dataset.authmode;renderAuth();return}if(t.dataset.route){state.route=t.dataset.route;if(state.route==='profile')state.profileId=uid();await render();return}if(t.dataset.feedmode){state.feedMode=t.dataset.feedmode;await renderPage();return}if(t.dataset.topic!==undefined){state.topic=t.dataset.topic.toLowerCase();state.route='topic';await render();return}if(t.dataset.profile||t.dataset.user){const id=t.dataset.profile;if(id){state.profileId=id;state.route='profile';await render()}else{const {data}=await db.from('profiles').select('id').eq('username',t.dataset.user.toLowerCase()).maybeSingle();if(data){state.profileId=data.id;state.route='profile';await render()}}return}const id=t.dataset.id,action=t.dataset.action;if(action==='publish')await publish();else if(action==='signout'){await db.auth.signOut();return}else if(action==='write'){state.route='home';await render();document.getElementById('postText')?.focus()}else if(action==='poll')document.getElementById('pollFields').classList.toggle('hidden');else if(action==='draft')await saveDraft();else if(action==='like')await toggle('likes','post_id',id);else if(action==='bookmark')await toggle('bookmarks','post_id',id);else if(action==='reply')await reply(id);else if(action==='repost')await repost(id);else if(action==='quote')await repost(id,true);else if(action==='vote')await vote(id,t.dataset.option);else if(action==='follow')await follow(id);else if(action==='editprofile')await editProfile();else if(action==='conversation'){state.conversationId=id;state.route='conversation';await render()}else if(action==='openchat'){state.conversationId=id;state.route='conversation';await render()}else if(action==='message')await startChat(id);else if(action==='peoplelist')await showPeople(t.dataset.kind,id);else if(action==='closemodal')t.closest('.modal').remove();else if(action==='delete'){if(confirm('Delete this post?')){const {error}=await db.from('posts').delete().eq('id',id).eq('author_id',uid());if(error)throw error;await renderPage()}}}catch(err){setStatus(errText(err));console.error(err)}});
+  app.addEventListener('submit',async e=>{e.preventDefault();try{if(e.target.id==='authForm')await doAuth(e.target);else if(e.target.id==='searchForm'){state.query=new FormData(e.target).get('q').trim();state.route='search';await render()}else if(e.target.matches('[data-reply]'))await submitReply(e.target,e.target.dataset.reply);else if(e.target.id==='messageForm'){const body=new FormData(e.target).get('body').trim();if(!body)return;const {error}=await db.from('messages').insert({conversation_id:state.conversationId,sender_id:uid(),body});if(error)throw error;await renderPage()} }catch(err){setStatus(errText(err));console.error(err)}});
+  app.addEventListener('change',e=>{if(e.target.id==='mediaFiles'){const names=[...e.target.files].map(f=>f.name).join(', ');const el=document.getElementById('mediaNames');if(el)el.textContent=names||''}});
+  app.addEventListener('keydown',e=>{if(e.target.id==='searchBox'&&e.key==='Enter'){state.query=e.target.value.trim();state.route='search';render()} });
+  document.addEventListener('submit',e=>{if(e.target.id==='authForm')e.preventDefault()});
+  document.addEventListener('click',async e=>{if(e.target.closest('[data-action="reset"]')){const email=document.querySelector('[name=email]')?.value;if(!email){setStatus('Enter your email first.');return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});setStatus(error?errText(error):'Password reset email sent.') }});
+  db.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;if(state.user){try{state.profile=await getProfile();if(!state.profile){const username=(state.user.user_metadata?.username||state.user.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,24)||`user${state.user.id.slice(0,6)}`;const {error}=await db.from('profiles').upsert({id:uid(),username,display_name:state.user.user_metadata?.display_name||username},{onConflict:'id'});if(error)throw error;state.profile=await getProfile()}state.following=await getFollowing();render()}catch(e){app.innerHTML=`<div class="empty">Account setup error: ${esc(errText(e))}<br>Apply the database schema and policies in <code>supabase-schema.sql</code>.</div>`}}else{state.profile=null;state.following=[];renderAuth()}});
+  (async()=>{const {data:{session}}=await db.auth.getSession();if(session){state.user=session.user;try{state.profile=await getProfile();state.following=await getFollowing();render()}catch(e){app.innerHTML=`<div class="empty">${esc(errText(e))}<br>Install supabase-schema.sql to set up Chirp.</div>`}}else renderAuth()})();
+</script></body></html>
