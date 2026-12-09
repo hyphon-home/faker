@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chirp — simple social feed</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #1686e8;
+      --ink: #182230;
+      --muted: #778394;
+      --line: #e5eaf0;
+      --bg: #f5f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .layout {
+      max-width: 1000px;
+      min-height: 100vh;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      background: white;
+      border-inline: 1px solid var(--line);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 25px 17px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .brand { color: var(--blue); font-size: 25px; font-weight: 850; margin: 0 0 18px 10px; }
+    .nav, .signout {
+      border: 0; background: none; text-align: left; border-radius: 999px;
+      padding: 12px 14px; color: var(--ink);
+    }
+    .nav:hover, .nav.active, .signout:hover { background: #eef6ff; color: var(--blue); }
+    .identity { margin-top: auto; padding: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    main { min-width: 0; }
+    header {
+      position: sticky; top: 0; z-index: 2; background: #ffffffed;
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      padding: 15px 21px; font-weight: 750; font-size: 18px;
+    }
+    .compose { padding: 18px 21px; border-bottom: 8px solid var(--bg); }
+    .compose-top { display: flex; gap: 12px; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; flex: 0 0 42px;
+      display: grid; place-items: center; color: white; background: var(--blue);
+      font-weight: 800;
+    }
+    textarea {
+      width: 100%; min-height: 90px; resize: vertical; border: 0; outline: 0;
+      color: var(--ink); padding: 9px 0; font-size: 18px;
+    }
+    .compose-bottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-left: 54px; flex-wrap: wrap;
+    }
+    .file-label { color: var(--blue); cursor: pointer; font-weight: 650; }
+    #file { display: none; }
+    #filename { color: var(--muted); font-size: 13px; margin-left: 5px; }
+    .primary {
+      border: 0; border-radius: 999px; padding: 9px 20px;
+      background: var(--blue); color: white; font-weight: 750;
+    }
+    .primary:disabled { opacity: .55; cursor: wait; }
+    .status { min-height: 21px; padding: 3px 0 0 54px; color: var(--muted); font-size: 13px; }
+    .post { padding: 17px 21px; border-bottom: 1px solid var(--line); }
+    .post-head { display: flex; align-items: center; gap: 10px; }
+    .post-meta { min-width: 0; }
+    .name { font-weight: 750; overflow-wrap: anywhere; }
+    .time { color: var(--muted); font-size: 13px; }
+    .body { margin: 9px 0 0 52px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .attachment { display: block; margin: 10px 0 0 52px; color: var(--blue); }
+    .attachment img { max-width: min(100%, 520px); max-height: 420px; border-radius: 14px; border: 1px solid var(--line); }
+    .empty, .notice { text-align: center; color: var(--muted); padding: 30px 18px; }
+    .notice { color: #9a5f00; background: #fff8e8; font-size: 13px; padding: 10px; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
+    .login {
+      width: min(100%, 390px); padding: 28px; background: white; border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: 0 12px 40px #18223012;
+    }
+    .login h1 { margin: 0; color: var(--blue); }
+    .login p { color: var(--muted); }
+    .login input {
+      width: 100%; padding: 12px; margin: 7px 0 12px;
+      border: 1px solid var(--line); border-radius: 10px;
+    }
+    .login .primary { width: 100%; }
+    @media (max-width: 650px) {
+      .layout { grid-template-columns: 1fr; border: 0; }
+      aside {
+        position: fixed; z-index: 5; top: auto; bottom: 0; width: 100%; height: 63px;
+        padding: 5px 10px; flex-direction: row; justify-content: space-around;
+        background: white; border: 0; border-top: 1px solid var(--line);
+      }
+      .brand, .identity { display: none; }
+      .nav { padding: 9px 13px; }
+      main { padding-bottom: 65px; }
+      header { padding: 12px 17px; }
+      .compose, .post { padding-inline: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // Publishable keys are intended for browser use. Keep database access restricted with RLS.
+    const SUPABASE_URL = "https://lnjtbeulnipehfgloqin.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fIrIfMKDCKzwJfZOQPH8Gg_n9KyJrdt";
+    const BUCKET = "feed-files";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const app = document.getElementById("app");
+    let username = localStorage.getItem("chirp_username") || "";
+    let currentTab = "feed";
+    let posts = [];
+
+    function safeText(value) {
+      const el = document.createElement("span");
+      el.textContent = value ?? "";
+      return el.innerHTML;
+    }
+
+    function renderLogin() {
+      app.innerHTML = `
+        <div class="login-wrap">
+          <form class="login" id="loginForm">
+            <h1>Chirp</h1>
+            <p>Sign in with a username and PIN to post to the feed.</p>
+            <label>Username<input id="username" maxlength="24" required autocomplete="username" placeholder="Your name"></label>
+            <label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="current-password" placeholder="Choose a PIN"></label>
+            <div class="notice">Demo sign-in only: this PIN is not checked by a server and does not protect your account or posts.</div>
+            <br><button class="primary" type="submit">Continue</button>
+          </form>
+        </div>`;
+      document.getElementById("loginForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const name = document.getElementById("username").value.trim().replace(/^@/, "");
+        const pin = document.getElementById("pin").value;
+        if (!name || !pin) return;
+        // This is only a local convenience gate, not authentication.
+        localStorage.setItem("chirp_username", name);
+        localStorage.setItem("chirp_pin_demo", pin);
+        username = name;
+        renderApp();
+      });
+    }
+
+    function renderApp() {
+      app.innerHTML = `
+        <div class="layout">
+          <aside>
+            <div class="brand">✦ Chirp</div>
+            <button class="nav ${currentTab === "feed" ? "active" : ""}" id="feedTab">⌂ &nbsp; Feed</button>
+            <button class="nav ${currentTab === "write" ? "active" : ""}" id="writeTab">✎ &nbsp; Write a post</button>
+            <div class="identity">Signed in as <strong>@${safeText(username)}</strong></div>
+            <button class="signout" id="signout">↪ &nbsp; Sign out</button>
+          </aside>
+          <main>
+            <header>${currentTab === "feed" ? "Home feed" : "Write a post"}</header>
+            <section id="compose" class="compose" ${currentTab === "write" ? "" : "hidden"}>
+              <div class="compose-top">
+                <div class="avatar">${safeText(username.slice(0,1).toUpperCase() || "?")}</div>
+                <textarea id="postText" maxlength="2000" placeholder="What’s happening?"></textarea>
+              </div>
+              <div class="compose-bottom">
+                <div>
+                  <label class="file-label" for="file">＋ Attach a file</label>
+                  <input id="file" type="file">
+                  <span id="filename"></span>
+                </div>
+                <button class="primary" id="send">Post</button>
+              </div>
+              <div class="status" id="status" aria-live="polite"></div>
+            </section>
+            <section id="feed"><div class="empty">Loading feed…</div></section>
+          </main>
+        </div>`;
+
+      document.getElementById("feedTab").onclick = () => { currentTab = "feed"; renderApp(); };
+      document.getElementById("writeTab").onclick = () => {
+        currentTab = "write"; renderApp(); document.getElementById("postText").focus();
+      };
+      document.getElementById("signout").onclick = () => {
+        localStorage.removeItem("chirp_username");
+        localStorage.removeItem("chirp_pin_demo");
+        username = "";
+        renderLogin();
+      };
+      document.getElementById("file").onchange = event => {
+        document.getElementById("filename").textContent =
+          event.target.files[0]?.name || "";
+      };
+      document.getElementById("send").onclick = publishPost;
+      loadPosts();
+    }
+
+    async function loadPosts() {
+      const feed = document.getElementById("feed");
+      try {
+        const { data, error } = await db.from("posts")
+          .select("*").order("created_at", { ascending: false }).limit(100);
+        if (error) throw error;
+        posts = data || [];
+        renderPosts();
+      } catch (error) {
+        feed.innerHTML = `<div class="empty">Could not load feed: ${safeText(error.message)}<br>Check the setup SQL and Supabase policies.</div>`;
+      }
+    }
+
+    function renderPosts() {
+      const feed = document.getElementById("feed");
+      if (!posts.length) {
+        feed.innerHTML = '<div class="empty">No posts yet. Be the first to share something.</div>';
+        return;
+      }
+      feed.innerHTML = posts.map(post => {
+        const date = new Date(post.created_at).toLocaleString();
+        let fileHtml = "";
+        if (post.file_path) {
+          const { data } = db.storage.from(BUCKET).getPublicUrl(post.file_path);
+          const url = safeText(data.publicUrl);
+          const isImage = /\.(png|jpe?g|gif|webp|avif)$/i.test(post.file_name || "");
+          fileHtml = isImage
+            ? `<a class="attachment" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${safeText(post.file_name || "Attached image")}"></a>`
+            : `<a class="attachment" href="${url}" target="_blank" rel="noopener" download="${safeText(post.file_name || "download")}">📎 ${safeText(post.file_name || "Download file")}</a>`;
+        }
+        return `<article class="post">
+          <div class="post-head"><div class="avatar">${safeText((post.username || "?").slice(0,1).toUpperCase())}</div>
+            <div class="post-meta"><div class="name">@${safeText(post.username)}</div><div class="time">${safeText(date)}</div></div></div>
+          ${post.body ? `<div class="body">${safeText(post.body)}</div>` : ""}
+          ${fileHtml}
+        </article>`;
+      }).join("");
+    }
+
+    async function publishPost() {
+      const button = document.getElementById("send");
+      const status = document.getElementById("status");
+      const body = document.getElementById("postText").value.trim();
+      const fileInput = document.getElementById("file");
+      const file = fileInput.files[0];
+      if (!body && !file) {
+        status.textContent = "Write a message or choose a file first.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Posting…";
+      try {
+        let filePath = null;
+        if (file) {
+          if (file.size > 25 * 1024 * 1024) throw new Error("Files must be 25 MB or smaller.");
+          const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          filePath = `${Date.now()}-${crypto.randomUUID()}-${cleanName}`;
+          const { error: uploadError } = await db.storage.from(BUCKET).upload(filePath, file, {
+            cacheControl: "3600", upsert: false
+          });
+          if (uploadError) throw uploadError;
+        }
+
+        const { error } = await db.from("posts").insert({
+          username, body, file_path: filePath, file_name: file?.name || null
+        });
+        if (error) throw error;
+
+        currentTab = "feed";
+        renderApp();
+      } catch (error) {
+        status.textContent = `Could not post: ${error.message}`;
+        button.disabled = false;
+      }
+    }
+
+    if (username) renderApp();
+    else renderLogin();
+
+    // Refresh the feed periodically so posts from other visitors appear.
+    setInterval(() => {
+      if (username && document.getElementById("feed")) loadPosts();
+    }, 15000);
+  </script>
+</body>
+</html>
