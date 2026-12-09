@@ -3,297 +3,442 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chirp — simple social feed</title>
+  <title>Chirp</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       color-scheme: light;
       --blue: #1686e8;
-      --ink: #182230;
-      --muted: #778394;
+      --ink: #172433;
+      --muted: #748194;
       --line: #e5eaf0;
-      --bg: #f5f8fb;
+      --bg: #f4f7fa;
+      --soft: #eef6ff;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
-    }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
     button, input, textarea { font: inherit; }
     button { cursor: pointer; }
-    .layout {
-      max-width: 1000px;
-      min-height: 100vh;
-      margin: auto;
-      display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
-      background: white;
-      border-inline: 1px solid var(--line);
-    }
-    aside {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      padding: 25px 17px;
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .brand { color: var(--blue); font-size: 25px; font-weight: 850; margin: 0 0 18px 10px; }
-    .nav, .signout {
-      border: 0; background: none; text-align: left; border-radius: 999px;
-      padding: 12px 14px; color: var(--ink);
-    }
-    .nav:hover, .nav.active, .signout:hover { background: #eef6ff; color: var(--blue); }
-    .identity { margin-top: auto; padding: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .layout { max-width: 1100px; min-height: 100vh; margin: auto; display: grid; grid-template-columns: 225px minmax(0, 1fr); background: white; border-inline: 1px solid var(--line); }
+    aside { position: sticky; top: 0; height: 100vh; padding: 22px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+    .brand { margin: 0 0 16px 10px; color: var(--blue); font-size: 26px; font-weight: 850; }
+    .nav, .signout { padding: 11px 13px; border: 0; border-radius: 999px; background: none; color: var(--ink); text-align: left; }
+    .nav:hover, .nav.active, .signout:hover { color: var(--blue); background: var(--soft); }
+    .identity { margin-top: auto; padding: 10px; color: var(--muted); overflow-wrap: anywhere; font-size: 13px; }
     main { min-width: 0; }
-    header {
-      position: sticky; top: 0; z-index: 2; background: #ffffffed;
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
-      padding: 15px 21px; font-weight: 750; font-size: 18px;
-    }
-    .compose { padding: 18px 21px; border-bottom: 8px solid var(--bg); }
-    .compose-top { display: flex; gap: 12px; }
-    .avatar {
-      width: 42px; height: 42px; border-radius: 50%; flex: 0 0 42px;
-      display: grid; place-items: center; color: white; background: var(--blue);
-      font-weight: 800;
-    }
-    textarea {
-      width: 100%; min-height: 90px; resize: vertical; border: 0; outline: 0;
-      color: var(--ink); padding: 9px 0; font-size: 18px;
-    }
-    .compose-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-left: 54px; flex-wrap: wrap;
-    }
-    .file-label { color: var(--blue); cursor: pointer; font-weight: 650; }
-    #file { display: none; }
-    #filename { color: var(--muted); font-size: 13px; margin-left: 5px; }
-    .primary {
-      border: 0; border-radius: 999px; padding: 9px 20px;
-      background: var(--blue); color: white; font-weight: 750;
-    }
+    header { position: sticky; z-index: 2; top: 0; padding: 14px 20px; border-bottom: 1px solid var(--line); background: #ffffffed; backdrop-filter: blur(8px); font-size: 18px; font-weight: 750; }
+    .notice { padding: 9px 14px; background: #fff8e8; color: #805900; font-size: 12px; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); }
+    .tab { flex: 1; padding: 12px; border: 0; border-bottom: 3px solid transparent; background: white; color: var(--muted); font-weight: 650; }
+    .tab.active { border-color: var(--blue); color: var(--blue); }
+    .compose { padding: 16px 20px; border-bottom: 7px solid var(--bg); }
+    .compose-top { display: flex; gap: 11px; }
+    .avatar { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: white; font-weight: 800; }
+    textarea { width: 100%; min-height: 82px; resize: vertical; padding: 8px 0; border: 0; outline: 0; font-size: 17px; color: var(--ink); }
+    .compose-bottom { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding-left: 53px; flex-wrap: wrap; }
+    .file-label, .link { color: var(--blue); cursor: pointer; font-weight: 650; }
+    #files { display: none; }
+    #selectedFiles { color: var(--muted); font-size: 12px; }
+    .primary { padding: 8px 18px; border: 0; border-radius: 999px; background: var(--blue); color: white; font-weight: 750; }
     .primary:disabled { opacity: .55; cursor: wait; }
-    .status { min-height: 21px; padding: 3px 0 0 54px; color: var(--muted); font-size: 13px; }
-    .post { padding: 17px 21px; border-bottom: 1px solid var(--line); }
+    .status { min-height: 20px; padding: 4px 0 0 53px; color: var(--muted); font-size: 13px; }
+    .post { padding: 16px 20px; border-bottom: 1px solid var(--line); }
     .post-head { display: flex; align-items: center; gap: 10px; }
-    .post-meta { min-width: 0; }
+    .post-meta { min-width: 0; flex: 1; }
     .name { font-weight: 750; overflow-wrap: anywhere; }
-    .time { color: var(--muted); font-size: 13px; }
-    .body { margin: 9px 0 0 52px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .attachment { display: block; margin: 10px 0 0 52px; color: var(--blue); }
-    .attachment img { max-width: min(100%, 520px); max-height: 420px; border-radius: 14px; border: 1px solid var(--line); }
-    .empty, .notice { text-align: center; color: var(--muted); padding: 30px 18px; }
-    .notice { color: #9a5f00; background: #fff8e8; font-size: 13px; padding: 10px; }
-    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
-    .login {
-      width: min(100%, 390px); padding: 28px; background: white; border: 1px solid var(--line);
-      border-radius: 20px; box-shadow: 0 12px 40px #18223012;
-    }
-    .login h1 { margin: 0; color: var(--blue); }
+    .time { color: var(--muted); font-size: 12px; }
+    .post-body { margin: 8px 0 0 52px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post-body a { color: var(--blue); }
+    .attachments { margin: 10px 0 0 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 7px; }
+    .attachments img, .attachments video { display: block; width: 100%; max-height: 350px; object-fit: contain; border: 1px solid var(--line); border-radius: 13px; background: #f3f5f7; }
+    .file-link { display: block; overflow-wrap: anywhere; color: var(--blue); }
+    .post-actions { margin: 12px 0 0 52px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .action { padding: 5px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; }
+    .action:hover, .action.on { color: var(--blue); background: var(--soft); }
+    .empty { padding: 28px 18px; color: var(--muted); text-align: center; }
+    .searchbox { padding: 13px 18px; border-bottom: 1px solid var(--line); }
+    .searchbox input, .form input, .form textarea { width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
+    .form { padding: 18px; display: grid; gap: 12px; }
+    .form label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+    .profile-count { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .draft { padding: 12px 18px; border-bottom: 1px solid var(--line); }
+    .draft-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login { width: min(100%, 390px); padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: white; }
+    .login h1 { color: var(--blue); margin: 0; }
     .login p { color: var(--muted); }
-    .login input {
-      width: 100%; padding: 12px; margin: 7px 0 12px;
-      border: 1px solid var(--line); border-radius: 10px;
-    }
-    .login .primary { width: 100%; }
+    .login input { width: 100%; margin: 5px 0 12px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
     @media (max-width: 650px) {
       .layout { grid-template-columns: 1fr; border: 0; }
-      aside {
-        position: fixed; z-index: 5; top: auto; bottom: 0; width: 100%; height: 63px;
-        padding: 5px 10px; flex-direction: row; justify-content: space-around;
-        background: white; border: 0; border-top: 1px solid var(--line);
-      }
+      aside { position: fixed; z-index: 5; top: auto; bottom: 0; width: 100%; height: 60px; padding: 4px; flex-direction: row; justify-content: space-around; background: white; border: 0; border-top: 1px solid var(--line); }
       .brand, .identity { display: none; }
-      .nav { padding: 9px 13px; }
-      main { padding-bottom: 65px; }
-      header { padding: 12px 17px; }
-      .compose, .post { padding-inline: 15px; }
+      .nav, .signout { padding: 8px; font-size: 12px; }
+      main { padding-bottom: 62px; }
+      .post, .compose { padding-inline: 14px; }
+      header { padding: 12px 15px; }
     }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <script>
-    // Publishable keys are intended for browser use. Keep database access restricted with RLS.
-    const SUPABASE_URL = "https://lnjtbeulnipehfgloqin.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_fIrIfMKDCKzwJfZOQPH8Gg_n9KyJrdt";
-    const BUCKET = "feed-files";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<div id="app"></div>
 
-    const app = document.getElementById("app");
-    let username = localStorage.getItem("chirp_username") || "";
-    let currentTab = "feed";
-    let posts = [];
+<script>
+  // Browser key is public by design. Use RLS; never put a service-role key here.
+  const SUPABASE_URL = "https://lnjtbeulnipehfgloqin.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_fIrIfMKDCKzwJfZOQPH8Gg_n9KyJrdt";
+  const BUCKET = "feed-files";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const app = document.getElementById("app");
 
-    function safeText(value) {
-      const el = document.createElement("span");
-      el.textContent = value ?? "";
-      return el.innerHTML;
-    }
+  const savedName = localStorage.getItem("chirp_username") || "";
+  let username = savedName;
+  let tab = "home";
+  let feedMode = "home";
+  let allPosts = [];
+  let searchTerm = "";
 
-    function renderLogin() {
-      app.innerHTML = `
-        <div class="login-wrap">
-          <form class="login" id="loginForm">
-            <h1>Chirp</h1>
-            <p>Sign in with a username and PIN to post to the feed.</p>
-            <label>Username<input id="username" maxlength="24" required autocomplete="username" placeholder="Your name"></label>
-            <label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="32" required autocomplete="current-password" placeholder="Choose a PIN"></label>
-            <div class="notice">Demo sign-in only: this PIN is not checked by a server and does not protect your account or posts.</div>
-            <br><button class="primary" type="submit">Continue</button>
-          </form>
-        </div>`;
-      document.getElementById("loginForm").addEventListener("submit", event => {
-        event.preventDefault();
-        const name = document.getElementById("username").value.trim().replace(/^@/, "");
-        const pin = document.getElementById("pin").value;
-        if (!name || !pin) return;
-        // This is only a local convenience gate, not authentication.
-        localStorage.setItem("chirp_username", name);
-        localStorage.setItem("chirp_pin_demo", pin);
-        username = name;
-        renderApp();
+  const stateKey = key => `chirp_${key}_${username.toLowerCase()}`;
+  const readState = key => {
+    try { return JSON.parse(localStorage.getItem(stateKey(key)) || "[]"); }
+    catch { return []; }
+  };
+  const writeState = (key, value) => localStorage.setItem(stateKey(key), JSON.stringify(value));
+  const escapeHTML = value => {
+    const el = document.createElement("span");
+    el.textContent = value == null ? "" : String(value);
+    return el.innerHTML;
+  };
+  const profile = () => {
+    try { return JSON.parse(localStorage.getItem(stateKey("profile")) || "{}"); }
+    catch { return {}; }
+  };
+
+  function renderLogin() {
+    app.innerHTML = `
+      <div class="login-wrap"><form class="login" id="loginForm">
+        <h1>✦ Chirp</h1>
+        <p>Simple demo sign-in. Your username is shown on public posts.</p>
+        <label>Username<input id="username" required maxlength="24" autocomplete="username"></label>
+        <label>PIN<input id="pin" required type="password" maxlength="32" autocomplete="current-password"></label>
+        <div class="notice">This is not real authentication. The PIN is only stored in this browser and cannot protect your account.</div><br>
+        <button class="primary">Continue</button>
+      </form></div>`;
+    document.getElementById("loginForm").onsubmit = event => {
+      event.preventDefault();
+      username = document.getElementById("username").value.trim().replace(/^@/, "");
+      const pin = document.getElementById("pin").value;
+      if (!username || !pin) return;
+      localStorage.setItem("chirp_username", username);
+      localStorage.setItem("chirp_pin_demo", pin);
+      renderApp();
+    };
+  }
+
+  function renderApp() {
+    const nav = [
+      ["home", "⌂ Home"], ["explore", "⌕ Explore"], ["write", "✎ Write"],
+      ["bookmarks", "▣ Saved"], ["drafts", "▤ Drafts"], ["profile", "◉ Profile"]
+    ];
+    const title = { home: "Home", explore: "Explore", write: "Write a post", bookmarks: "Saved posts", drafts: "Drafts", profile: "Your profile" }[tab] || "Chirp";
+    app.innerHTML = `
+      <div class="layout">
+        <aside>
+          <div class="brand">✦ Chirp</div>
+          ${nav.map(([key, label]) => `<button class="nav ${tab === key ? "active" : ""}" data-tab="${key}">${label}</button>`).join("")}
+          <div class="identity">Signed in as <strong>@${escapeHTML(username)}</strong><br><span class="small">Demo identity stored locally</span></div>
+          <button class="signout" id="signout">↪ Sign out</button>
+        </aside>
+        <main>
+          <header>${title}</header>
+          <div class="notice">Demo features like follows, likes, bookmarks, drafts, and profile details are stored only in this browser. Public posts and uploaded files can be seen by anyone.</div>
+          <section id="content"></section>
+        </main>
+      </div>`;
+
+    document.querySelectorAll("[data-tab]").forEach(button => button.onclick = () => { tab = button.dataset.tab; renderApp(); });
+    document.getElementById("signout").onclick = () => {
+      username = "";
+      localStorage.removeItem("chirp_username");
+      localStorage.removeItem("chirp_pin_demo");
+      renderLogin();
+    };
+    renderContent();
+  }
+
+  function renderContent() {
+    const content = document.getElementById("content");
+    if (tab === "write") return renderComposer(content);
+    if (tab === "profile") return renderProfile(content);
+    if (tab === "drafts") return renderDrafts(content);
+    if (tab === "explore") return renderExplore(content);
+    if (tab === "bookmarks") return renderFeed(content, allPosts.filter(post => readState("bookmarks").includes(String(post.id))));
+    if (tab === "home") return renderHome(content);
+  }
+
+  function composerHTML() {
+    return `<section class="compose">
+      <div class="compose-top"><div class="avatar">${escapeHTML(username.slice(0, 1).toUpperCase())}</div>
+        <textarea id="postText" maxlength="2000" placeholder="What’s happening? Use #hashtags and @mentions"></textarea></div>
+      <div class="compose-bottom">
+        <div><label class="file-label" for="files">＋ Add files</label>
+          <input id="files" type="file" multiple accept="image/*,video/*,.gif,.pdf,.txt,.zip">
+          <span id="selectedFiles"></span></div>
+        <div><button class="action" id="saveDraft">Save draft</button> <button class="primary" id="send">Post</button></div>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </section>`;
+  }
+
+  function renderComposer(container) {
+    container.innerHTML = composerHTML();
+    wireComposer();
+  }
+
+  function wireComposer(prefill = "") {
+    const text = document.getElementById("postText");
+    if (text) text.value = prefill;
+    const files = document.getElementById("files");
+    if (files) files.onchange = () => {
+      document.getElementById("selectedFiles").textContent =
+        [...files.files].map(file => file.name).join(", ");
+    };
+    document.getElementById("saveDraft").onclick = () => {
+      const body = text.value.trim();
+      if (!body) return setStatus("Write something before saving.");
+      const drafts = readState("drafts");
+      drafts.unshift({ id: crypto.randomUUID(), body, saved: new Date().toISOString() });
+      writeState("drafts", drafts);
+      setStatus("Draft saved in this browser.");
+    };
+    document.getElementById("send").onclick = publishPost;
+  }
+
+  function setStatus(message) {
+    const node = document.getElementById("status");
+    if (node) node.textContent = message;
+  }
+
+  async function publishPost() {
+    const button = document.getElementById("send");
+    const body = document.getElementById("postText").value.trim();
+    const files = [...document.getElementById("files").files];
+    if (!body && files.length === 0) return setStatus("Write a message or choose a file first.");
+    if (files.length > 5) return setStatus("Choose up to 5 files.");
+    if (files.some(file => file.size > 25 * 1024 * 1024)) return setStatus("Each file must be 25 MB or smaller.");
+
+    button.disabled = true;
+    setStatus("Uploading and posting…");
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const clean = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${Date.now()}-${crypto.randomUUID()}-${clean}`;
+        const { error } = await db.storage.from(BUCKET).upload(path, file, { upsert: false, cacheControl: "3600" });
+        if (error) throw error;
+        uploaded.push({ path, name: file.name });
+      }
+
+      // The existing schema only has one file slot per post.
+      // Multiple uploaded files are represented by one JSON manifest in that slot.
+      const manifest = uploaded.length ? JSON.stringify(uploaded) : null;
+      const { error } = await db.from("posts").insert({
+        username, body, file_path: manifest, file_name: uploaded.length ? "chirp-attachments.json" : null
       });
+      if (error) throw error;
+      tab = "home";
+      renderApp();
+      await loadPosts();
+    } catch (error) {
+      setStatus(`Could not post: ${error.message}`);
+      button.disabled = false;
     }
+  }
 
-    function renderApp() {
-      app.innerHTML = `
-        <div class="layout">
-          <aside>
-            <div class="brand">✦ Chirp</div>
-            <button class="nav ${currentTab === "feed" ? "active" : ""}" id="feedTab">⌂ &nbsp; Feed</button>
-            <button class="nav ${currentTab === "write" ? "active" : ""}" id="writeTab">✎ &nbsp; Write a post</button>
-            <div class="identity">Signed in as <strong>@${safeText(username)}</strong></div>
-            <button class="signout" id="signout">↪ &nbsp; Sign out</button>
-          </aside>
-          <main>
-            <header>${currentTab === "feed" ? "Home feed" : "Write a post"}</header>
-            <section id="compose" class="compose" ${currentTab === "write" ? "" : "hidden"}>
-              <div class="compose-top">
-                <div class="avatar">${safeText(username.slice(0,1).toUpperCase() || "?")}</div>
-                <textarea id="postText" maxlength="2000" placeholder="What’s happening?"></textarea>
-              </div>
-              <div class="compose-bottom">
-                <div>
-                  <label class="file-label" for="file">＋ Attach a file</label>
-                  <input id="file" type="file">
-                  <span id="filename"></span>
-                </div>
-                <button class="primary" id="send">Post</button>
-              </div>
-              <div class="status" id="status" aria-live="polite"></div>
-            </section>
-            <section id="feed"><div class="empty">Loading feed…</div></section>
-          </main>
-        </div>`;
-
-      document.getElementById("feedTab").onclick = () => { currentTab = "feed"; renderApp(); };
-      document.getElementById("writeTab").onclick = () => {
-        currentTab = "write"; renderApp(); document.getElementById("postText").focus();
-      };
-      document.getElementById("signout").onclick = () => {
-        localStorage.removeItem("chirp_username");
-        localStorage.removeItem("chirp_pin_demo");
-        username = "";
-        renderLogin();
-      };
-      document.getElementById("file").onchange = event => {
-        document.getElementById("filename").textContent =
-          event.target.files[0]?.name || "";
-      };
-      document.getElementById("send").onclick = publishPost;
-      loadPosts();
+  async function loadPosts() {
+    try {
+      const { data, error } = await db.from("posts").select("*").order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      allPosts = data || [];
+      renderContent();
+    } catch (error) {
+      const node = document.getElementById("content");
+      if (node) node.innerHTML = `<div class="empty">Could not load posts: ${escapeHTML(error.message)}</div>`;
     }
+  }
 
-    async function loadPosts() {
-      const feed = document.getElementById("feed");
-      try {
-        const { data, error } = await db.from("posts")
-          .select("*").order("created_at", { ascending: false }).limit(100);
-        if (error) throw error;
-        posts = data || [];
-        renderPosts();
-      } catch (error) {
-        feed.innerHTML = `<div class="empty">Could not load feed: ${safeText(error.message)}<br>Check the setup SQL and Supabase policies.</div>`;
-      }
+  function renderHome(container) {
+    container.innerHTML = `<div class="tabs">
+      <button class="tab ${feedMode === "home" ? "active" : ""}" id="forYou">For you</button>
+      <button class="tab ${feedMode === "following" ? "active" : ""}" id="following">Following</button>
+    </div>${composerHTML()}<div id="posts"></div>`;
+    document.getElementById("forYou").onclick = () => { feedMode = "home"; renderContent(); };
+    document.getElementById("following").onclick = () => { feedMode = "following"; renderContent(); };
+    wireComposer();
+    const followed = readState("following");
+    const selected = feedMode === "following"
+      ? allPosts.filter(post => followed.includes(String(post.username).toLowerCase()))
+      : allPosts;
+    renderFeed(document.getElementById("posts"), selected);
+  }
+
+  function getAttachments(post) {
+    if (!post.file_path) return [];
+    try {
+      const parsed = JSON.parse(post.file_path);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {}
+    return [{ path: post.file_path, name: post.file_name || "Attachment" }];
+  }
+
+  function linkedText(text) {
+    const escaped = escapeHTML(text);
+    return escaped
+      .replace(/(^|\s)(#[\p{L}\p{N}_]+)/gu, '$1<a href="#" data-search="$2">$2</a>')
+      .replace(/(^|\s)(@[\w.-]+)/g, '$1<a href="#" data-user="$2">$2</a>')
+      .replace(/https?:\/\/[^\s<]+/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+  }
+
+  function renderFeed(container, list) {
+    if (!container) return;
+    if (!list.length) {
+      container.innerHTML = '<div class="empty">Nothing to show yet.</div>';
+      return;
     }
-
-    function renderPosts() {
-      const feed = document.getElementById("feed");
-      if (!posts.length) {
-        feed.innerHTML = '<div class="empty">No posts yet. Be the first to share something.</div>';
-        return;
-      }
-      feed.innerHTML = posts.map(post => {
-        const date = new Date(post.created_at).toLocaleString();
-        let fileHtml = "";
-        if (post.file_path) {
-          const { data } = db.storage.from(BUCKET).getPublicUrl(post.file_path);
-          const url = safeText(data.publicUrl);
-          const isImage = /\.(png|jpe?g|gif|webp|avif)$/i.test(post.file_name || "");
-          fileHtml = isImage
-            ? `<a class="attachment" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${safeText(post.file_name || "Attached image")}"></a>`
-            : `<a class="attachment" href="${url}" target="_blank" rel="noopener" download="${safeText(post.file_name || "download")}">📎 ${safeText(post.file_name || "Download file")}</a>`;
+    const likes = readState("likes");
+    const bookmarks = readState("bookmarks");
+    const following = readState("following");
+    container.innerHTML = list.map(post => {
+      const id = String(post.id);
+      const attachments = getAttachments(post).map(file => {
+        const { data } = db.storage.from(BUCKET).getPublicUrl(file.path);
+        const url = escapeHTML(data.publicUrl);
+        const name = escapeHTML(file.name);
+        if (/\.(png|jpe?g|gif|webp|avif)$/i.test(file.name)) {
+          return `<a href="${url}" target="_blank" rel="noopener"><img loading="lazy" src="${url}" alt="${name}"></a>`;
         }
-        return `<article class="post">
-          <div class="post-head"><div class="avatar">${safeText((post.username || "?").slice(0,1).toUpperCase())}</div>
-            <div class="post-meta"><div class="name">@${safeText(post.username)}</div><div class="time">${safeText(date)}</div></div></div>
-          ${post.body ? `<div class="body">${safeText(post.body)}</div>` : ""}
-          ${fileHtml}
-        </article>`;
+        if (/\.(mp4|webm|mov|ogv)$/i.test(file.name)) {
+          return `<video controls preload="metadata" src="${url}"></video>`;
+        }
+        return `<a class="file-link" href="${url}" target="_blank" rel="noopener" download="${name}">📎 ${name}</a>`;
       }).join("");
+      const date = new Date(post.created_at).toLocaleString();
+      const isFollowing = following.includes(String(post.username).toLowerCase());
+      return `<article class="post">
+        <div class="post-head"><div class="avatar">${escapeHTML((post.username || "?").slice(0, 1).toUpperCase())}</div>
+          <div class="post-meta"><div class="name">@${escapeHTML(post.username)}</div><div class="time">${escapeHTML(date)}</div></div>
+          ${post.username.toLowerCase() !== username.toLowerCase()
+            ? `<button class="action ${isFollowing ? "on" : ""}" data-follow="${escapeHTML(post.username)}">${isFollowing ? "Following" : "Follow"}</button>` : ""}
+        </div>
+        ${post.body ? `<div class="post-body">${linkedText(post.body)}</div>` : ""}
+        ${attachments ? `<div class="attachments">${attachments}</div>` : ""}
+        <div class="post-actions">
+          <button class="action ${likes.includes(id) ? "on" : ""}" data-like="${id}">${likes.includes(id) ? "♥ Liked" : "♡ Like"}</button>
+          <button class="action ${bookmarks.includes(id) ? "on" : ""}" data-bookmark="${id}">${bookmarks.includes(id) ? "▣ Saved" : "▢ Save"}</button>
+        </div>
+      </article>`;
+    }).join("");
+    container.querySelectorAll("[data-like]").forEach(button => button.onclick = () => toggleItem("likes", button.dataset.like));
+    container.querySelectorAll("[data-bookmark]").forEach(button => button.onclick = () => toggleItem("bookmarks", button.dataset.bookmark));
+    container.querySelectorAll("[data-follow]").forEach(button => button.onclick = () => {
+      const name = button.dataset.follow.toLowerCase();
+      const items = readState("following");
+      writeState("following", items.includes(name) ? items.filter(item => item !== name) : [...items, name]);
+      renderContent();
+    });
+    container.querySelectorAll("[data-search]").forEach(link => link.onclick = event => {
+      event.preventDefault(); searchTerm = link.dataset.search; tab = "explore"; renderApp();
+    });
+    container.querySelectorAll("[data-user]").forEach(link => link.onclick = event => {
+      event.preventDefault(); searchTerm = link.dataset.user.slice(1); tab = "explore"; renderApp();
+    });
+  }
+
+  function toggleItem(key, value) {
+    const items = readState(key);
+    writeState(key, items.includes(value) ? items.filter(item => item !== value) : [...items, value]);
+    renderContent();
+  }
+
+  function renderExplore(container) {
+    const topics = [...new Set(allPosts.flatMap(post => (post.body || "").match(/#[\p{L}\p{N}_]+/gu) || []))];
+    container.innerHTML = `<div class="searchbox"><input id="search" placeholder="Search posts, people, or #topics" value="${escapeHTML(searchTerm)}"></div>
+      <div class="post"><strong>Topics in this feed</strong><p>${topics.length ? topics.map(topic => `<button class="action" data-topic="${escapeHTML(topic)}">${escapeHTML(topic)}</button>`).join("") : '<span class="small">No hashtags yet.</span>'}</p></div>
+      <div id="results"></div>`;
+    const input = document.getElementById("search");
+    input.oninput = () => { searchTerm = input.value; updateExploreResults(); };
+    container.querySelectorAll("[data-topic]").forEach(button => button.onclick = () => {
+      searchTerm = button.dataset.topic; input.value = searchTerm; updateExploreResults();
+    });
+    updateExploreResults();
+  }
+
+  function updateExploreResults() {
+    const node = document.getElementById("results");
+    if (!node) return;
+    const query = searchTerm.trim().toLowerCase().replace(/^@/, "");
+    const matches = allPosts.filter(post => !query ||
+      (post.body || "").toLowerCase().includes(query) ||
+      (post.username || "").toLowerCase().includes(query) ||
+      (post.file_name || "").toLowerCase().includes(query));
+    renderFeed(node, matches);
+  }
+
+  function renderProfile(container) {
+    const data = profile();
+    const followed = readState("following");
+    const ownPosts = allPosts.filter(post => post.username.toLowerCase() === username.toLowerCase());
+    container.innerHTML = `<form class="form" id="profileForm">
+      <label>Display name<input id="displayName" maxlength="40" value="${escapeHTML(data.displayName || username)}"></label>
+      <label>Bio<textarea id="bio" maxlength="160" rows="3" placeholder="A little about you">${escapeHTML(data.bio || "")}</textarea></label>
+      <div class="profile-count">${ownPosts.length} public posts · Following ${followed.length} accounts</div>
+      <div class="small">Profile changes are saved only in this browser. Bio is not published to Supabase.</div>
+      <button class="primary">Save profile</button>
+    </form><div class="post"><strong>Following</strong><div>${followed.length ? followed.map(name => `<button class="action" data-unfollow="${escapeHTML(name)}"> @${escapeHTML(name)} ×</button>`).join("") : '<span class="small">You are not following anyone yet.</span>'}</div></div>
+    <div id="profilePosts"></div>`;
+    document.getElementById("profileForm").onsubmit = event => {
+      event.preventDefault();
+      localStorage.setItem(stateKey("profile"), JSON.stringify({
+        displayName: document.getElementById("displayName").value.trim(),
+        bio: document.getElementById("bio").value.trim()
+      }));
+      renderProfile(container);
+    };
+    container.querySelectorAll("[data-unfollow]").forEach(button => button.onclick = () => {
+      writeState("following", readState("following").filter(name => name !== button.dataset.unfollow));
+      renderProfile(container);
+    });
+    renderFeed(document.getElementById("profilePosts"), ownPosts);
+  }
+
+  function renderDrafts(container) {
+    const drafts = readState("drafts");
+    if (!drafts.length) {
+      container.innerHTML = '<div class="empty">No saved drafts in this browser.</div>';
+      return;
     }
+    container.innerHTML = drafts.map(draft => `<div class="draft">
+      <div>${escapeHTML(draft.body)}</div><div class="small">Saved ${escapeHTML(new Date(draft.saved).toLocaleString())}</div>
+      <div class="draft-actions"><button class="action" data-edit="${escapeHTML(draft.id)}">Edit</button><button class="action" data-delete="${escapeHTML(draft.id)}">Delete</button></div>
+    </div>`).join("");
+    container.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => {
+      const draft = readState("drafts").find(item => item.id === button.dataset.edit);
+      tab = "write"; renderApp();
+      document.getElementById("postText").value = draft?.body || "";
+    });
+    container.querySelectorAll("[data-delete]").forEach(button => button.onclick = () => {
+      writeState("drafts", readState("drafts").filter(item => item.id !== button.dataset.delete));
+      renderDrafts(container);
+    });
+  }
 
-    async function publishPost() {
-      const button = document.getElementById("send");
-      const status = document.getElementById("status");
-      const body = document.getElementById("postText").value.trim();
-      const fileInput = document.getElementById("file");
-      const file = fileInput.files[0];
-      if (!body && !file) {
-        status.textContent = "Write a message or choose a file first.";
-        return;
-      }
-
-      button.disabled = true;
-      status.textContent = "Posting…";
-      try {
-        let filePath = null;
-        if (file) {
-          if (file.size > 25 * 1024 * 1024) throw new Error("Files must be 25 MB or smaller.");
-          const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          filePath = `${Date.now()}-${crypto.randomUUID()}-${cleanName}`;
-          const { error: uploadError } = await db.storage.from(BUCKET).upload(filePath, file, {
-            cacheControl: "3600", upsert: false
-          });
-          if (uploadError) throw uploadError;
-        }
-
-        const { error } = await db.from("posts").insert({
-          username, body, file_path: filePath, file_name: file?.name || null
-        });
-        if (error) throw error;
-
-        currentTab = "feed";
-        renderApp();
-      } catch (error) {
-        status.textContent = `Could not post: ${error.message}`;
-        button.disabled = false;
-      }
-    }
-
-    if (username) renderApp();
-    else renderLogin();
-
-    // Refresh the feed periodically so posts from other visitors appear.
-    setInterval(() => {
-      if (username && document.getElementById("feed")) loadPosts();
-    }, 15000);
-  </script>
+  if (username) {
+    renderApp();
+    loadPosts();
+    setInterval(() => { if (username) loadPosts(); }, 20000);
+  } else {
+    renderLogin();
+  }
+</script>
 </body>
 </html>
